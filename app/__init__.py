@@ -1,7 +1,7 @@
+import os
+
 from flask import Flask, jsonify
 from sqlalchemy import text
-
-
 
 from config import Config
 from app.errors import register_error_handlers, register_jwt_handlers
@@ -18,6 +18,7 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
     _check_config(app)
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -32,11 +33,13 @@ def create_app(config_class=Config):
 
     from app.api.auth import bp as auth_bp
     from app.api.company import bp as company_bp
+    from app.api.documents import bp as documents_bp
     from app.api.users import bp as users_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(company_bp)
     app.register_blueprint(users_bp)
+    app.register_blueprint(documents_bp)
 
     @app.get("/api/v1/health")
     def health():

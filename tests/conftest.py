@@ -6,8 +6,9 @@ from config import TestingConfig
 
 
 @pytest.fixture()
-def app():
+def app(tmp_path):
     app = create_app(TestingConfig)
+    app.config["UPLOAD_FOLDER"] = str(tmp_path / "uploads")  
     with app.app_context():
         db.create_all()
     yield app
