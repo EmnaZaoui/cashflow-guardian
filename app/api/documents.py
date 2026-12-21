@@ -6,8 +6,10 @@ from app.models import Role
 from app.models.document import DocumentStatus, DocumentType, FileKind
 from app.schemas.document import DocumentUpdateSchema, RejectSchema, UploadParamsSchema
 from app.utils.security import auth_required, current_user
-from app.utils.validation import parse_body, parse_form
-from app.services import document_service, extraction_service
+from app.services import document_service, extraction_service, validation_service
+from app.utils.validation import parse_body, parse_form, parse_optional_body
+from app.schemas.validation import ValidateSchema
+
 
 bp = Blueprint("documents", __name__, url_prefix="/api/v1/documents")
 
@@ -123,8 +125,9 @@ def update_document(doc_id):
 def validate_document(doc_id):
     actor = current_user()
     doc = document_service.get_document_or_404(actor.company_id, doc_id)
-    doc = document_service.apply_action(actor, doc, "validate")
-    return jsonify({"document": doc.to_dict(include_history=True)})
+    data = parse_optional_body(ValidateSchema)
+    doc, report = validation_service.validate_document(actor, doc, data.confirm_warnings)
+    return jsonify({"document": doc.to_dict(include_history=True), "report": report.to_dict()})
 
 
 @bp.post("/<uuid:doc_id>/reject")

@@ -171,9 +171,9 @@ def get_document_or_404(company_id, doc_id) -> Document:
 
 
 def get_file_path(doc: Document) -> Path:
-    """Chemin du fichier original (pour un doublon : celui du document d'origine)."""
+    """Chemin du fichier original. Un doublon exact (sans fichier propre) sert celui de l'original."""
     source = doc
-    if doc.status == S.DUPLICATE.value:
+    if not doc.storage_path and doc.status == S.DUPLICATE.value:
         source = db.session.get(Document, doc.duplicate_of_id) if doc.duplicate_of_id else None
     if source is None or source.company_id != doc.company_id or not source.storage_path:
         raise ApiError("Fichier introuvable.", 404, "file_missing")
@@ -221,9 +221,9 @@ def delete_document(doc: Document) -> None:
         raise ApiError("Un document validé ne peut pas être supprimé.", 409, "document_locked")
 
     paths = [doc.storage_path]
-    # Supprimer un original supprime aussi ses doublons (ils n'ont pas de fichier propre)
-    duplicates = db.session.scalars(db.select(Document).where(Document.duplicate_of_id == doc.id))
-    for duplicate in duplicates.all():
+    duplicates = db.session.scalars(db.select(Document).where(Document.duplicate_of_id == doc.id)).all()
+    for duplicate in duplicates:
+        paths.append(duplicate.storage_path)  
         db.session.delete(duplicate)
     db.session.flush()
     db.session.delete(doc)

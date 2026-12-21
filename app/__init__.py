@@ -40,6 +40,12 @@ def create_app(config_class=Config):
     app.register_blueprint(company_bp)
     app.register_blueprint(users_bp)
     app.register_blueprint(documents_bp)
+    
+    from app.api.ledger import bp as ledger_bp
+    from app.api.validation import bp as validation_bp
+
+    app.register_blueprint(validation_bp)
+    app.register_blueprint(ledger_bp)
     from app.cli import extraction_cli
 
     app.cli.add_command(extraction_cli)

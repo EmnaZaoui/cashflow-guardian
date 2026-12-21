@@ -7,6 +7,8 @@ from app.extensions import db
 from app.models import Document
 from tests.conftest import auth_header
 
+from datetime import date
+
 URL = "/api/v1/documents"
 
 
@@ -40,10 +42,12 @@ def stored_files(app):
     return [p for p in Path(app.config["UPLOAD_FOLDER"]).rglob("*") if p.is_file()]
 
 
-def set_status(app, doc_id, status):
+def set_status(app, doc_id, status, **fields):
     with app.app_context():
         doc = db.session.get(Document, uuid.UUID(doc_id))
         doc.status = status
+        for key, value in fields.items():
+            setattr(doc, key, value)
         db.session.commit()
 
 
@@ -304,7 +308,15 @@ def test_status_workflow(client, register, app):
     assert again.get_json()["document"]["status"] == "UPLOADED"
 
     # validation après extraction (statut posé directement, le module 3 le fera plus tard)
-    set_status(app, doc["id"], "PENDING_REVIEW")
+    set_status(
+        app, doc["id"], "PENDING_REVIEW",
+        document_type="EXPENSE_RECEIPT",
+        extracted_data={
+            "document_type": "EXPENSE_RECEIPT", "merchant": "STEG",
+            "expense_date": date.today().isoformat(), "amount": 145.3,
+            "currency": "TND", "category": "electricity",
+        },
+    )
     validated = client.post(f"{url}/validate", headers=h)
     assert validated.status_code == 200
     body = validated.get_json()["document"]

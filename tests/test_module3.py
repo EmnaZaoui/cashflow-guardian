@@ -171,7 +171,7 @@ def test_extraction_then_validation(client, register, auto):
     admin = register(company="Societe Delta")
     token = admin["access_token"]
     item = first_item(upload(client, token, ("f.pdf", pdf_bytes(INVOICE_LINES))))
-    resp = client.post(f"{URL}/{item['id']}/validate", headers=auth_header(token))
+    resp = client.post(f"{URL}/{item['id']}/validate", headers=auth_header(token), json={"confirm_warnings": True})
     assert resp.status_code == 200
     assert resp.get_json()["document"]["status"] == "VALIDATED"
 
