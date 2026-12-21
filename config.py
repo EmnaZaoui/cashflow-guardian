@@ -55,6 +55,14 @@ class Config:
     OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
     OLLAMA_TIMEOUT = int(os.getenv("OLLAMA_TIMEOUT", "180"))
     LLM_CONFIDENCE_THRESHOLD = float(os.getenv("LLM_CONFIDENCE_THRESHOLD", "0.75"))
+    
+    # --- Module 4 : validation (seuils des contrôles qualité) ---
+    VALIDATION_MAX_AMOUNT = float(os.getenv("VALIDATION_MAX_AMOUNT", "1000000"))
+    VALIDATION_ANOMALY_FACTOR = float(os.getenv("VALIDATION_ANOMALY_FACTOR", "5"))
+    VALIDATION_MIN_CONFIDENCE = float(os.getenv("VALIDATION_MIN_CONFIDENCE", "0.6"))
+    VALIDATION_MAX_DUE_DAYS = int(os.getenv("VALIDATION_MAX_DUE_DAYS", "365"))
+    VALIDATION_MAX_AGE_DAYS = int(os.getenv("VALIDATION_MAX_AGE_DAYS", "730"))
+    VALIDATION_FUTURE_DAYS = int(os.getenv("VALIDATION_FUTURE_DAYS", "7"))
 
 
 class TestingConfig(Config):
