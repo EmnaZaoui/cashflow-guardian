@@ -19,7 +19,7 @@ _ACTIONS = {
     "validate": ({S.PENDING_REVIEW.value}, S.VALIDATED.value),
     "reject": ({S.UPLOADED.value, S.PENDING_REVIEW.value, S.FAILED.value}, S.REJECTED.value),
     "reprocess": (
-        {S.PENDING_REVIEW.value, S.REJECTED.value, S.FAILED.value},
+        {S.UPLOADED.value, S.PENDING_REVIEW.value, S.REJECTED.value, S.FAILED.value},
         S.UPLOADED.value,
     ),
 }

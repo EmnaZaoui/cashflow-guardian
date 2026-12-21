@@ -10,5 +10,13 @@ pydantic[email]==2.9.2
 python-dotenv==1.0.1
 pytest==8.3.3
 
-MAX_UPLOAD_MB=10
-MAX_FILES_PER_REQUEST=10
+PyMuPDF>=1.24.3
+opencv-python-headless>=4.9
+numpy>=1.26
+pytesseract>=0.3.10
+openpyxl>=3.1
+requests>=2.32
+langgraph>=0.2
+
+# paddlepaddle
+# paddleocr

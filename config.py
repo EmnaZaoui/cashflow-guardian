@@ -11,6 +11,10 @@ _MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "10"))
 _MAX_FILES = int(os.getenv("MAX_FILES_PER_REQUEST", "10"))
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    return os.getenv(name, "1" if default else "0").strip().lower() in ("1", "true", "yes", "on")
+
+
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
@@ -29,10 +33,28 @@ class Config:
     RATELIMIT_STORAGE_URI = "memory://"
     RATELIMIT_HEADERS_ENABLED = True
 
+    # --- Module 2 : documents ---
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER") or os.path.join(BASE_DIR, "uploads")
-    MAX_UPLOAD_MB = _MAX_UPLOAD_MB  
+    MAX_UPLOAD_MB = _MAX_UPLOAD_MB
     MAX_FILES_PER_REQUEST = _MAX_FILES
     MAX_CONTENT_LENGTH = (_MAX_UPLOAD_MB * _MAX_FILES + 1) * 1024 * 1024
+
+    # --- Module 3 : extraction ---
+    EXTRACTION_AUTO = _env_bool("EXTRACTION_AUTO", True)      # lancer l'extraction après l'import
+    EXTRACTION_ASYNC = _env_bool("EXTRACTION_ASYNC", True)    # en arrière-plan (thread)
+    EXTRACTION_WORKERS = int(os.getenv("EXTRACTION_WORKERS", "1"))
+    OCR_ENGINE = os.getenv("OCR_ENGINE", "auto")              # auto | tesseract | paddle
+    TESSERACT_CMD = os.getenv("TESSERACT_CMD") or None
+    TESSERACT_LANG = os.getenv("TESSERACT_LANG", "fra+eng")
+    TESSERACT_PSM = int(os.getenv("TESSERACT_PSM", "6"))
+    PADDLE_LANG = os.getenv("PADDLE_LANG", "fr")
+    OCR_PDF_DPI = int(os.getenv("OCR_PDF_DPI", "250"))
+    OCR_MAX_PDF_PAGES = int(os.getenv("OCR_MAX_PDF_PAGES", "5"))
+    OLLAMA_ENABLED = _env_bool("OLLAMA_ENABLED", False)
+    OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+    OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+    OLLAMA_TIMEOUT = int(os.getenv("OLLAMA_TIMEOUT", "180"))
+    LLM_CONFIDENCE_THRESHOLD = float(os.getenv("LLM_CONFIDENCE_THRESHOLD", "0.75"))
 
 
 class TestingConfig(Config):
@@ -42,3 +64,7 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     RATELIMIT_ENABLED = False
     UPLOAD_FOLDER = os.path.join(tempfile.gettempdir(), "cashflow_guardian_tests")
+    EXTRACTION_AUTO = False     # les tests du module 2 attendent le statut UPLOADED
+    EXTRACTION_ASYNC = False
+    OLLAMA_ENABLED = False
+    OCR_ENGINE = "tesseract"

@@ -5,9 +5,9 @@ from app.extensions import limiter
 from app.models import Role
 from app.models.document import DocumentStatus, DocumentType, FileKind
 from app.schemas.document import DocumentUpdateSchema, RejectSchema, UploadParamsSchema
-from app.services import document_service
 from app.utils.security import auth_required, current_user
 from app.utils.validation import parse_body, parse_form
+from app.services import document_service, extraction_service
 
 bp = Blueprint("documents", __name__, url_prefix="/api/v1/documents")
 
@@ -51,6 +51,10 @@ def upload():
     )
     if not created:
         raise ApiError("Aucun document n'a pu être importé.", 422, "upload_failed", errors)
+
+    for doc in created:
+        if doc.status == DocumentStatus.UPLOADED.value:
+            extraction_service.schedule(doc.id)  
     return jsonify({"items": [d.to_dict() for d in created], "errors": errors}), 201
 
 
@@ -139,6 +143,7 @@ def reprocess_document(doc_id):
     actor = current_user()
     doc = document_service.get_document_or_404(actor.company_id, doc_id)
     doc = document_service.apply_action(actor, doc, "reprocess")
+    extraction_service.schedule(doc.id)
     return jsonify({"document": doc.to_dict(include_history=True)})
 
 
