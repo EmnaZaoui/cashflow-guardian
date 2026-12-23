@@ -76,6 +76,14 @@ class Config:
     RISK_DEVIATION_HIGH = float(os.getenv("RISK_DEVIATION_HIGH", "0.40"))
     RISK_EXPLAIN_ASYNC = _env_bool("RISK_EXPLAIN_ASYNC", True)
 
+    # --- Module 7 : simulation et recommandations ---
+    RECO_SUPPLIER_DELAY_DAYS = int(os.getenv("RECO_SUPPLIER_DELAY_DAYS", "30"))
+    RECO_DEFER_DAYS = int(os.getenv("RECO_DEFER_DAYS", "30"))
+    RECO_MAX_COLLECT = int(os.getenv("RECO_MAX_COLLECT", "3"))
+    RECO_MAX_SUPPLIER = int(os.getenv("RECO_MAX_SUPPLIER", "3"))
+    RECO_MAX_DEFER = int(os.getenv("RECO_MAX_DEFER", "2"))
+    RECO_EXPLAIN_ASYNC = _env_bool("RECO_EXPLAIN_ASYNC", True)
+
 
 class TestingConfig(Config):
     TESTING = True
@@ -84,8 +92,9 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     RATELIMIT_ENABLED = False
     UPLOAD_FOLDER = os.path.join(tempfile.gettempdir(), "cashflow_guardian_tests")
-    EXTRACTION_AUTO = False     # les tests du module 2 attendent le statut UPLOADED
+    EXTRACTION_AUTO = False     
     EXTRACTION_ASYNC = False
     OLLAMA_ENABLED = False
     OCR_ENGINE = "tesseract"
-    RISK_EXPLAIN_ASYNC = False   # l'explication de l'agent s'exécute dans la requête pendant les tests
+    RISK_EXPLAIN_ASYNC = False   
+    RECO_EXPLAIN_ASYNC = False   

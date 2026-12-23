@@ -55,6 +55,12 @@ def create_app(config_class=Config):
 
     app.register_blueprint(risks_bp)
 
+    from app.api.recommendations import bp as recommendations_bp
+    from app.api.simulations import bp as simulations_bp
+
+    app.register_blueprint(simulations_bp)
+    app.register_blueprint(recommendations_bp)
+
     from app.cli import extraction_cli, risks_cli
 
     app.cli.add_command(extraction_cli)
