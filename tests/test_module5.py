@@ -19,7 +19,8 @@ FLOWS = "/api/v1/recurring-flows"
 # ------------------------------------------------------------------ helpers
 def add_invoice(app, client, token, tag, doc_type="SUPPLIER_INVOICE", **kw):
     doc_id = make_doc(app, client, token, tag, doc_type, invoice_data(doc_type=doc_type, **kw))
-    resp = client.post(f"{URL}/{doc_id}/validate", headers=auth_header(token))
+    resp = client.post(f"{URL}/{doc_id}/validate", headers=auth_header(token),
+                       json={"confirm_warnings": True})
     assert resp.status_code == 200, resp.get_json()
     return doc_id
 
