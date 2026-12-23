@@ -64,6 +64,18 @@ class Config:
     VALIDATION_MAX_AGE_DAYS = int(os.getenv("VALIDATION_MAX_AGE_DAYS", "730"))
     VALIDATION_FUTURE_DAYS = int(os.getenv("VALIDATION_FUTURE_DAYS", "7"))
 
+    # --- Module 6 : détection des risques ---
+    RISK_STRESS_DELAY_DAYS = int(os.getenv("RISK_STRESS_DELAY_DAYS", "15"))
+    RISK_CONCENTRATION_MEDIUM = float(os.getenv("RISK_CONCENTRATION_MEDIUM", "0.40"))
+    RISK_CONCENTRATION_HIGH = float(os.getenv("RISK_CONCENTRATION_HIGH", "0.60"))
+    RISK_CLUSTER_WINDOW_DAYS = int(os.getenv("RISK_CLUSTER_WINDOW_DAYS", "7"))
+    RISK_EXPENSE_RATIO_MEDIUM = float(os.getenv("RISK_EXPENSE_RATIO_MEDIUM", "1.5"))
+    RISK_EXPENSE_RATIO_HIGH = float(os.getenv("RISK_EXPENSE_RATIO_HIGH", "2.0"))
+    RISK_EXPENSE_MIN_INCREASE = float(os.getenv("RISK_EXPENSE_MIN_INCREASE", "500"))
+    RISK_DEVIATION_MEDIUM = float(os.getenv("RISK_DEVIATION_MEDIUM", "0.20"))
+    RISK_DEVIATION_HIGH = float(os.getenv("RISK_DEVIATION_HIGH", "0.40"))
+    RISK_EXPLAIN_ASYNC = _env_bool("RISK_EXPLAIN_ASYNC", True)
+
 
 class TestingConfig(Config):
     TESTING = True
@@ -76,3 +88,4 @@ class TestingConfig(Config):
     EXTRACTION_ASYNC = False
     OLLAMA_ENABLED = False
     OCR_ENGINE = "tesseract"
+    RISK_EXPLAIN_ASYNC = False   # l'explication de l'agent s'exécute dans la requête pendant les tests
