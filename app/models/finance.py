@@ -143,6 +143,7 @@ class Transaction(db.Model):
     reference = db.Column(db.String(100))
     source = db.Column(db.String(20), nullable=False)
     fingerprint = db.Column(db.String(64), nullable=False)
+    line_no = db.Column(db.Integer, nullable=False, default=0, server_default="0")
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
 
     def to_dict(self):

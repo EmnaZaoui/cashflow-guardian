@@ -46,6 +46,10 @@ def create_app(config_class=Config):
 
     app.register_blueprint(validation_bp)
     app.register_blueprint(ledger_bp)
+    
+    from app.api.treasury import bp as treasury_bp
+
+    app.register_blueprint(treasury_bp)
     from app.cli import extraction_cli
 
     app.cli.add_command(extraction_cli)
