@@ -12,7 +12,7 @@ from app.extensions import db
 from app.extraction.schemas import (
     ExpenseReceiptData, InvoiceData, PaymentReceiptData, TransactionsData,
 )
-from app.models import Company, Document, DocumentEvent, Invoice, Party, Role
+
 from app.models.base import utcnow
 from app.models.document import DocumentStatus as S
 from app.models.document import DocumentType as T
@@ -23,6 +23,9 @@ from app.utils.validation import validate_payload
 from app.validation.issues import Report
 from app.validation.keys import invoice_number_key, party_key
 from app.validation.rules import INVOICES, TABULAR, Context, RuleSettings, dec, run_checks, to_date
+from app.models import Company, Document, DocumentEvent, Invoice, Party, Role, Transaction
+from app.models.treasury import InvoicePayment
+
 
 MODELS = {
     T.SUPPLIER_INVOICE.value: InvoiceData, T.CUSTOMER_INVOICE.value: InvoiceData,
@@ -286,6 +289,12 @@ def reopen(actor, doc: Document, reason: str) -> Document:
         if used:
             raise ApiError("Réouverture impossible : la facture a déjà des règlements enregistrés.",
                            409, "invoice_has_payments")
+        reconciled = db.session.scalar(db.select(db.func.count(InvoicePayment.id)).where(
+            InvoicePayment.transaction_id.in_(
+                db.select(Transaction.id).where(Transaction.document_id == doc.id))))
+        if reconciled:
+            raise ApiError("Réouverture impossible : des transactions de ce document sont rapprochées "
+                           "de factures. Annule d'abord ces règlements.", 409, "transactions_reconciled")
         posting_service.remove_derived(doc.id)
         if doc.extracted_data:
             data = dict(doc.extracted_data)

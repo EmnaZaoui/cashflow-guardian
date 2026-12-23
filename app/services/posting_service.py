@@ -41,7 +41,7 @@ def prepare_transactions(company_id, doc_type: str, data: dict) -> list[dict]:
 
     currency = str(data.get("currency") or "TND")[:3].upper()
     rows, seen = [], {}
-    for tx_date, amount, description, reference, balance, category in raw:
+    for line_no, (tx_date, amount, description, reference, balance, category) in enumerate(raw):
         tx_date, amount = to_date(tx_date), dec(amount)
         if tx_date is None or amount is None or amount == 0:
             continue
@@ -55,7 +55,7 @@ def prepare_transactions(company_id, doc_type: str, data: dict) -> list[dict]:
         rows.append({
             "company_id": company_id, "tx_date": tx_date, "description": description, "amount": amount,
             "balance": dec(balance), "currency": currency, "category": _clean(category, 100),
-            "reference": reference, "source": source, "fingerprint": fingerprint,
+            "reference": reference, "source": source, "fingerprint": fingerprint, "line_no": line_no,
         })
     return rows
 
