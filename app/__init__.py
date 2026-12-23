@@ -50,9 +50,15 @@ def create_app(config_class=Config):
     from app.api.treasury import bp as treasury_bp
 
     app.register_blueprint(treasury_bp)
-    from app.cli import extraction_cli
+
+    from app.api.risks import bp as risks_bp
+
+    app.register_blueprint(risks_bp)
+
+    from app.cli import extraction_cli, risks_cli
 
     app.cli.add_command(extraction_cli)
+    app.cli.add_command(risks_cli)
 
     @app.get("/api/v1/health")
     def health():
