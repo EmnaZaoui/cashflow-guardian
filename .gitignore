@@ -6,3 +6,9 @@ instance/
 .pytest_cache/
 uploads/
 samples/
+# Frontend React
+cashflow-guardian-ui/node_modules/
+cashflow-guardian-ui/dist/
+cashflow-guardian-ui/.vite/
+cashflow-guardian-ui/*.log
+
